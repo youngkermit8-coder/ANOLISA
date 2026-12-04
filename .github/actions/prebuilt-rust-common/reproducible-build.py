@@ -57,7 +57,14 @@ def reproducible_environment(
         source_ids = []
     except OSError as error:
         raise RuntimeError(f"cannot list Cargo registry sources: {error}") from error
-    mappings = []
+    mappings = [
+        (source_root.resolve(), "/workspace"),
+        (Path("/project"), "/workspace"),
+        (cargo_home, "/cargo"),
+        (rust_sysroot(env), "/rust-toolchain"),
+    ]
+    # rustc uses the last matching prefix. Registry mappings must follow the
+    # Cargo-home mapping so the machine-specific registry ID is removed.
     for source_id in source_ids:
         canonical = "/cargo/registry/src/canonical"
         mappings.extend(
@@ -66,14 +73,6 @@ def reproducible_environment(
                 (Path("/cargo/registry/src") / source_id, canonical),
             ]
         )
-    mappings.extend(
-        [
-            (source_root.resolve(), "/workspace"),
-            (Path("/project"), "/workspace"),
-            (cargo_home, "/cargo"),
-            (rust_sysroot(env), "/rust-toolchain"),
-        ]
-    )
     for source, destination in mappings:
         flag = f"--remap-path-prefix={source}={destination}"
         if flag not in flags:

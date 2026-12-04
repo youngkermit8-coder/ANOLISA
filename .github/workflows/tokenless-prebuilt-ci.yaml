@@ -61,6 +61,9 @@ jobs:
       - name: Run prebuilt matrix planner tests
         run: python3 .github/actions/prebuilt-rust-common/test_plan_matrix.py
 
+      - name: Run reproducible Rust build tests
+        run: python3 .github/actions/prebuilt-rust-common/test_reproducible_build.py
+
       - name: Run Tokenless raw package tests
         run: src/tokenless/tests/test-package-raw.sh
 
